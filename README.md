@@ -1,21 +1,34 @@
 # veriseed
 
-**Foreign-key-correct seed data from your Prisma schema — 100% local.** Zero dependencies, zero config, nothing leaves your machine.
+**FK-correct seed data from your Prisma schema — generated locally, so your schema never leaves your machine.** A local-first CLI: it reads your schema and writes foreign-key-correct rows with light locale coherence. No API key, no account, works offline. Zero dependencies.
 
 ```sh
 npx veriseed demo                                      # built-in sample schema → SQL (try this first)
 npx veriseed seed --schema ./prisma/schema.prisma --rows 20 --out seed.sql
 ```
 
-> **Honest status (building in public).** This is the **free, open-source core**. It produces FK-correct rows with *light* locale coherence (a name, city, and country that match within a row). The **Pro layer** — genuinely *AI-realistic, coherent* values via a **local** model, plus masking and subsetting — is in the works. No cloud, ever. Waitlist / founding pre-order: **[LP link]**.
+**What you get** (`npx veriseed demo`):
+```sql
+BEGIN;
+INSERT INTO "User"    ("id","email","name","city","country") VALUES (2,'aoi.ito2@example.com','Aoi Suzuki','Fukuoka','Japan');
+INSERT INTO "Post"    ("id","title","authorId")              VALUES (3,'Local field engine',2);  -- authorId → a User that exists
+INSERT INTO "Comment" ("id","body","postId")                 VALUES (1,'Nice graph.',3);          -- postId  → a Post that exists
+COMMIT;
+-- name+city+country agree within the row; every foreign key points at a real parent. Reproducible via --seed.
+```
+
+> **Honest status (building in public).** This is the **free, open-source core**. It produces FK-correct rows with *light* locale coherence (a name, city, and country that match within a row). The **Pro layer** — genuinely *AI-realistic, coherent* values via a **local** model, plus masking and subsetting — is in the works. No cloud, ever. Waitlist / founding pre-order: **https://veriseed.netlify.app**.
 
 ## Why
-- **Snaplet** (the free seed tool a lot of us used) shut down its service.
-- **Tonic** is enterprise — $199/mo+, sales calls.
-- **Faker** gives you incoherent junk: a "city" that doesn't match the "country", broken foreign-key graphs.
-- You **can't copy prod** into dev/CI for privacy/compliance.
 
-`veriseed` reads your schema, builds a referentially-intact graph (parents before children), and fills it. Locally.
+The wedge is simple: **your schema shouldn't need a round-trip to someone's cloud to get fake users.**
+
+- **Most "AI test data" tools are cloud by architecture.** Tools like Seedfast need an API key + internet and, per their docs, call OpenAI server-side to generate values — so your schema is sent out. They're more advanced on realism today — but uploading your schema is a non-starter for regulated, security-strict, or air-gapped teams.
+- **`supabase-community/seed` (the open-sourced Snaplet)** is free and OSS, but effectively stagnant.
+- **Faker** runs locally but has no schema awareness — no FK ordering, no cross-column coherence. You end up hand-writing the toposort, the FK-value-picking, and per-row coherence, with a fresh script for every schema.
+- **You can't copy prod** into dev/CI for privacy/compliance — so you're generating fake data anyway.
+
+`veriseed` reads your schema, builds a referentially-intact graph (parents before children), and fills it — entirely on your machine. Nothing about your schema or data is transmitted, to me or to anyone else. The Core does this today; AI-realistic values via a **local** model are the Pro roadmap (see Honest status above).
 
 ## What the core does
 - Parses your **Prisma** schema (`@id`, `@relation`, `@map`/`@@map`, enums, optionals, `@default`).
