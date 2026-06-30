@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.sql
+!sample*.sql
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log

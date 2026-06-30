@@ -1,0 +1,11 @@
+{
+  "name": "veriseed",
+  "version": "0.0.1",
+  "description": "Generate foreign-key-correct seed data from your Prisma schema. Local-first, zero-dependency core. (The AI-realistic Pro layer — coherent values via a local model, masking, subsetting — is in the works.)",
+  "type": "module",
+  "bin": { "veriseed": "./cli.mjs" },
+  "scripts": { "demo": "node cli.mjs demo" },
+  "keywords": ["seed", "seed-data", "test-data", "fixtures", "prisma", "postgres", "database", "faker", "local-first", "ci"],
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

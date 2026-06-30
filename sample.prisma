@@ -1,0 +1,43 @@
+// sample.prisma — a small e-commerce schema.
+// Try:  veriseed seed --schema sample.prisma --rows 5
+
+enum OrderStatus { PENDING PAID SHIPPED CANCELLED }
+
+model Customer {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  fullName  String   @map("full_name")
+  city      String
+  country   String
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@map("customers")
+}
+
+model Product {
+  id    Int         @id @default(autoincrement())
+  title String
+  price Decimal
+  items OrderItem[]
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  status     OrderStatus @default(PENDING)
+  total      Decimal
+  customerId String      @map("customer_id")
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  items      OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  qty       Int
+  orderId   Int     @map("order_id")
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int     @map("product_id")
+  product   Product @relation(fields: [productId], references: [id])
+}
