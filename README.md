@@ -1,6 +1,6 @@
 # veriseed
 
-**FK-correct seed data from your Prisma schema — generated locally, so your schema never leaves your machine.** A local-first CLI: it reads your schema and writes foreign-key-correct rows with light locale coherence. No API key, no account, works offline. Zero dependencies.
+**Empty database → believable, working data. One command.** Veriseed reads your Prisma schema and writes foreign-key-correct rows — deterministically: `--seed 42` (the default) regenerates **identical data on every run, from your current schema**, so CI seeds never rot; `--rows` scales it for perf testing. Runs locally: no API key, no account, works offline once installed. Zero dependencies.
 
 ```sh
 npx veriseed demo                                      # built-in sample schema → SQL (try this first)
@@ -21,14 +21,15 @@ COMMIT;
 
 ## Why
 
-The wedge is simple: **your schema shouldn't need a round-trip to someone's cloud to get fake users.**
+Seed data is a treadmill: your app needs data that matches your schema, and your schema keeps changing. Every current fix fails somewhere:
 
-- **Most "AI test data" tools are cloud by architecture.** Tools like Seedfast need an API key + internet and, per their docs, call OpenAI server-side to generate values — so your schema is sent out. They're more advanced on realism today — but uploading your schema is a non-starter for regulated, security-strict, or air-gapped teams.
-- **`supabase-community/seed` (the open-sourced Snaplet)** is free and OSS, but effectively stagnant.
+- **Hand-written seeds / fixtures** encode yesterday's schema — they break on every migration and make CI flaky, because "roughly the same data" isn't the same data.
+- **Asking an AI chat** is genuinely fine for a one-off small sample (and its values are more lifelike than this Core's — honestly). But it truncates past dozens of rows, invents parent IDs that don't exist, returns different data every ask, and can't run unattended in CI.
 - **Faker** runs locally but has no schema awareness — no FK ordering, no cross-column coherence. You end up hand-writing the toposort, the FK-value-picking, and per-row coherence, with a fresh script for every schema.
+- **`supabase-community/seed` (the open-sourced Snaplet)** is free and OSS, but effectively stagnant.
 - **You can't copy prod** into dev/CI for privacy/compliance — so you're generating fake data anyway.
 
-`veriseed` reads your schema, builds a referentially-intact graph (parents before children), and fills it — entirely on your machine. Nothing about your schema or data is transmitted, to me or to anyone else. The Core does this today; AI-realistic values via a **local** model are the Pro roadmap (see Honest status above).
+`veriseed` regenerates the data *from the schema*, deterministically: parents before children, every FK picked from parent rows that actually exist, byte-identical output for the same `--seed` — so the seed can live in your repo as a command instead of a fixture file. Any `--rows` count for scale testing. And it all runs on your machine: nothing about your schema or data is transmitted, to me or to anyone else. The Core does this today; AI-realistic values via a **local** model, PII masking, and subsetting are the Pro roadmap (see Honest status above).
 
 ## What the core does
 - Parses your **Prisma** schema (`@id`, `@relation`, `@map`/`@@map`, enums, optionals, `@default`).
