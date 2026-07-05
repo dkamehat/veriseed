@@ -2,6 +2,8 @@
 
 **Empty database → believable, working data. One command.** Veriseed reads your Prisma schema and writes foreign-key-correct rows — deterministically: `--seed 42` (the default) regenerates **identical data on every run, from your current schema**, so CI seeds never rot; `--rows` scales it for perf testing. Runs locally: no API key, no account, works offline once installed. Zero dependencies.
 
+![veriseed demo — FK-correct SQL generated from a Prisma schema, deterministically](docs/veriseed-demo.gif)
+
 ```sh
 npx veriseed demo                                      # built-in sample schema → SQL (try this first)
 npx veriseed seed --schema ./prisma/schema.prisma --rows 20 --out seed.sql
